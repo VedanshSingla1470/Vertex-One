@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -47,5 +48,36 @@ public interface VendorInvoiceRepository
     Optional<VendorInvoice> findByIdAndOrganizationIdForUpdate(
             @Param("invoiceId") UUID invoiceId,
             @Param("organizationId") UUID organizationId
+    );
+
+    @Query("""
+        SELECT COALESCE(SUM(i.grandTotal), 0)
+        FROM VendorInvoice i
+        WHERE i.organization.id = :organizationId
+          AND i.status = :status
+        """)
+    BigDecimal sumByOrganizationAndStatus(
+            @Param("organizationId") UUID organizationId,
+            @Param("status") VendorInvoiceStatus status,
+            @Param("currencyCode") String currencyCode
+    );
+
+    long countByOrganizationIdAndStatusAndCurrencyCode(
+            UUID organizationId,
+            VendorInvoiceStatus status,
+            String currencyCode
+    );
+
+    @Query("""
+        SELECT COALESCE(SUM(i.grandTotal), 0)
+        FROM VendorInvoice i
+        WHERE i.organization.id = :organizationId
+          AND i.status = :status
+          AND i.currencyCode = :currencyCode
+        """)
+    BigDecimal sumByOrganizationAndStatusAndCurrency(
+            @Param("organizationId") UUID organizationId,
+            @Param("status") VendorInvoiceStatus status,
+            @Param("currencyCode") String currencyCode
     );
 }
