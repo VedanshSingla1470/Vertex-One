@@ -277,7 +277,7 @@ Flyway manages database versioning and schema evolution.
 | V11 | Procurement management |
 | V12 | Goods receiving |
 | V13 | Finance management (vendor invoices and payment table preparation) |
-
+| V14 | Expense management |
 **Important:** Applied migrations must remain immutable. Future database changes should be introduced through new versioned migrations.
 
 ---
