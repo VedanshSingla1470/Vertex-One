@@ -1,9 +1,10 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Building2, Users, Truck, Package,
-  ShoppingCart, Wallet, ClipboardList, Settings, Menu, X
+  ShoppingCart, Wallet, ClipboardList, Settings, Menu, X, LogOut
 } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 
 const navigation = [
   { label: "Overview", path: "/", icon: LayoutDashboard },
@@ -18,6 +19,13 @@ const navigation = [
 
 export default function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/login", { replace: true });
+  }
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -34,14 +42,10 @@ export default function AppLayout() {
       }`}>
         <div className="flex h-16 items-center justify-between border-b border-slate-200 px-6">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white">
-              V
-            </div>
-            <span className="text-lg font-bold tracking-tight text-slate-900">
-              Vertex One
-            </span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white">V</div>
+            <span className="text-lg font-bold tracking-tight text-slate-900">Vertex One</span>
           </div>
-          <button className="lg:hidden" onClick={() => setMobileOpen(false)}>
+          <button aria-label="Close menu" className="lg:hidden" onClick={() => setMobileOpen(false)}>
             <X size={20} />
           </button>
         </div>
@@ -59,9 +63,7 @@ export default function AppLayout() {
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                    isActive
-                      ? "bg-indigo-50 text-indigo-700"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    isActive ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   }`
                 }
               >
@@ -80,15 +82,24 @@ export default function AppLayout() {
             <Settings size={18} />
             Settings
           </NavLink>
+
           <div className="mt-4 flex items-center gap-3 rounded-lg bg-slate-50 p-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700">
-              V
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700">
+              {(user?.email ?? "U").charAt(0).toUpperCase()}
             </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-800">Workspace Admin</p>
-              <p className="text-xs text-slate-500">Vertex One</p>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-slate-800">{user?.email}</p>
+              <p className="text-xs text-slate-500">{user?.authorities.join(", ") || "Authenticated"}</p>
             </div>
           </div>
+
+          <button
+            onClick={handleLogout}
+            className="mt-3 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-600"
+          >
+            <LogOut size={18} />
+            Sign out
+          </button>
         </div>
       </aside>
 
@@ -107,7 +118,7 @@ export default function AppLayout() {
               <p className="hidden text-xs text-slate-500 sm:block">Manage your organization in one place</p>
             </div>
           </div>
-          <div className="text-sm text-slate-500">Vertex One Platform</div>
+          <div className="hidden text-sm text-slate-500 sm:block">Vertex One Platform</div>
         </header>
 
         <main className="p-4 sm:p-8">

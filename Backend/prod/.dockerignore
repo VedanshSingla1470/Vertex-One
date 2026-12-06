@@ -1,0 +1,8 @@
+
+target/
+.idea/
+*.iml
+.env
+*.log
+jwt-error.txt
+.git/
